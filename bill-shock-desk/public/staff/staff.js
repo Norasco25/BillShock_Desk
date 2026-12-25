@@ -43,7 +43,7 @@ function queueView() {
   if (!state.cases.length) return h('p', { class: 'card' }, 'No cases are waiting. Cases appear here after a household sends them.');
   return h('table', {},
     h('thead', {}, h('tr', {}, ['Case', 'Name', 'Past due', 'Shutoff', 'Status', 'Flags'].map((c) => h('th', {}, c)))),
-    h('tbody', {}, state.cases.map((c) => h('tr', { class: 'click', tabIndex: 0, onclick: () => openCase(c.id), onkeydown: (e) => { if (e.key === 'Enter') openCase(c.id); } },
+    h('tbody', {}, state.cases.map((c) => h('tr', { class: 'click', tabIndex: 0, 'aria-label': `Open case ${c.displayId}`, onclick: () => openCase(c.id), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCase(c.id); } } },
       h('td', { class: 'mono' }, c.displayId), h('td', {}, c.holder), h('td', {}, money(c.amountCents)),
       h('td', {}, `${dateLabel(c.shutoffDate)} `, pill(c.daysLeft < 0 ? 'past' : `${c.daysLeft}d`, c.daysLeft <= 3 ? 'urgent' : '')),
       h('td', {}, c.status),
@@ -111,7 +111,7 @@ function caseView() {
   return h('div', { class: 'stack' },
     h('div', { class: 'row' }, btn('← Queue', () => go('queue', loadQueue), 'secondary')),
     h('h2', {}, `${d.displayId} · ${d.holder}`, ' ', pill(d.status), d.urgency.map((u) => pill(u.replace(/_/g, ' '), 'urgent'))),
-    h('p', {}, `${money(d.amountCents)} past due · shutoff ${dateLabel(d.shutoffDate)} (${d.daysLeft} days) · ${d.utility?.name ?? `No rules for "${d.utilityNameOnNotice ?? 'unknown utility'}"`} · language ${d.language}`),
+    h('p', {}, `${money(d.amountCents)} past due · shutoff ${dateLabel(d.shutoffDate)} (${d.daysLeft < 0 ? 'shutoff date passed' : d.daysLeft === 0 ? 'shutoff today' : `${d.daysLeft} day${d.daysLeft === 1 ? '' : 's'} left`}) · ${d.utility?.name ?? `No rules for "${d.utilityNameOnNotice ?? 'unknown utility'}"`} · language ${d.language}`),
     gateBox(d),
     h('div', { class: 'cols' },
       h('div', { class: 'stack' },

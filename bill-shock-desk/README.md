@@ -14,10 +14,10 @@ You need **Node 22.13 or newer**. There is nothing to install.
 npm start
 # households:  http://127.0.0.1:3000/
 # staff:       http://127.0.0.1:3000/staff/   (development login: staff / staff-dev-password)
-npm test      # 38 tests
+npm test      # 40 tests
 ```
 
-Texts are printed to the terminal unless Twilio is configured. Copy `.env.example` for every setting. In production (`NODE_ENV=production`) the server refuses to start without `NOTICE_KEY` (run `npm run keygen`) and `STAFF_USERS` (`name:password,name:password`).
+Pasted notices are read in English or Spanish (labels, long-form dates like "5 de noviembre de 2026", and urgency keywords). Texts are printed to the terminal unless Twilio is configured. Copy `.env.example` for every setting. In production (`NODE_ENV=production`) the server refuses to start without `NOTICE_KEY` (run `npm run keygen`) and `STAFF_USERS` (`name:password,name:password`).
 
 Why no dependencies? Node 22 ships an HTTP server, SQLite (`node:sqlite`), crypto and a test runner. Using them keeps every mechanism visible instead of hidden inside a framework. If you later want Express or better-sqlite3, the seams are `src/http/router.js` and `src/db.js`.
 

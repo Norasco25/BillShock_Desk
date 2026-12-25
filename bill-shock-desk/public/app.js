@@ -40,7 +40,13 @@ function setLang(lang) {
 
 // ---------- pieces ----------
 
-const field = (label, input, hint) => h('label', { class: 'field' }, h('span', { class: 'label' }, label), hint && h('span', { class: 'hint' }, hint), input);
+let fieldSeq = 0;
+const field = (label, input, hint) => {
+  // Tie the hint to its input so screen readers announce them together.
+  const hintId = hint ? `hint-${++fieldSeq}` : null;
+  if (hintId) input.setAttribute('aria-describedby', hintId);
+  return h('label', { class: 'field' }, h('span', { class: 'label' }, label), hint && h('span', { class: 'hint', id: hintId }, hint), input);
+};
 const button = (text, onclick, kind = 'primary') => h('button', { type: 'button', class: `btn ${kind}`, onclick, disabled: state.busy }, text);
 
 function header() {
@@ -48,7 +54,7 @@ function header() {
     h('div', {},
       h('h1', {}, t().title),
       h('p', { class: 'tagline' }, t().tagline)),
-    h('button', { type: 'button', class: 'btn link', onclick: () => setLang(state.lang === 'en' ? 'es' : 'en'), lang: state.lang === 'en' ? 'es' : 'en' }, t().language));
+    h('button', { type: 'button', class: 'btn link', 'aria-label': state.lang === 'en' ? 'Cambiar a español' : 'Switch to English', onclick: () => setLang(state.lang === 'en' ? 'es' : 'en'), lang: state.lang === 'en' ? 'es' : 'en' }, t().language));
 }
 
 const errorBox = () => (state.error ? h('p', { class: 'error', role: 'alert' }, state.error) : null);
@@ -89,9 +95,9 @@ function startScreen() {
 
 function checkScreen() {
   const f = state.view.fields;
-  const holder = h('input', { type: 'text', value: f.holder ?? '', autocomplete: 'off' });
+  const holder = h('input', { type: 'text', value: f.holder ?? '', autocomplete: 'name' });
   const amount = h('input', { type: 'text', inputMode: 'decimal', value: f.amount ?? '' });
-  const date = h('input', { type: 'text', placeholder: 'YYYY-MM-DD', value: f.shutoffDate ?? '' });
+  const date = h('input', { type: 'date', value: f.shutoffDate ?? '' });
   const utility = h('select', {},
     ...state.config.utilities.map((u) => h('option', { value: u.id, selected: u.id === f.utilityId }, u.name)),
     h('option', { value: '', selected: !f.utilityId }, t().utilityOther));
@@ -116,7 +122,7 @@ function aboutScreen() {
   const [medical, medicalRow] = check(t().medical, hh.medical);
   const [minor, minorRow] = check(t().minor, hh.minor);
   const [senior, seniorRow] = check(t().senior, hh.senior);
-  const phone = h('input', { type: 'tel', value: hh.phone ?? '', autocomplete: 'tel' });
+  const phone = h('input', { type: 'tel', value: hh.phone ?? '', autocomplete: 'tel', inputMode: 'tel' });
   const [sms, smsRow] = check(`${t().sms}. ${state.config.consent.sms[state.lang]}`, hh.smsOptIn);
   const [consent, consentRow] = check(state.config.consent.text[state.lang], state.view.consentGiven);
   const save = () => guarded(async () => {

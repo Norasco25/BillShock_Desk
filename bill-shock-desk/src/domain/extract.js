@@ -7,6 +7,7 @@ import { scanText } from './urgency.js';
 // Notices laid out differently are handled by the AI reader in services/ai.js.
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 export function parseNoticeDate(raw) {
   const s = String(raw ?? '').trim();
@@ -17,18 +18,22 @@ export function parseNoticeDate(raw) {
   } else if ((m = /^([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})$/.exec(s))) {
     const mi = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase());
     if (mi >= 0) iso = `${m[3]}-${String(mi + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+  } else if ((m = /^(\d{1,2}) de ([A-Za-záéíóúñ]+) de (\d{4})$/i.exec(s))) {
+    // Spanish long form: "5 de noviembre de 2026"
+    const mi = MONTHS_ES.indexOf(m[2].toLowerCase());
+    if (mi >= 0) iso = `${m[3]}-${String(mi + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
   } else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) {
     iso = `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
   }
   return iso && isIsoDate(iso) ? iso : null;
 }
 
-const DATE_WORDS = String.raw`([A-Za-z]+\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})`;
+const DATE_WORDS = String.raw`(\d{1,2} de [A-Za-záéíóúñ]+ de \d{4}|[A-Za-z]+\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})`;
 const LABELS = {
-  holder: /(?:account holder|customer name|name on account|account name)\s*[:\-]\s*(.+)/i,
-  amount: /(?:amount past due|past due amount|total past due|balance past due|amount due)\s*[:\-]?\s*\$?\s*([\d,]+(?:\.\d{2})?)/i,
+  holder: /(?:account holder|customer name|name on account|account name|titular de la cuenta|nombre del cliente|nombre en la cuenta)\s*[:\-]\s*(.+)/i,
+  amount: /(?:amount past due|past due amount|total past due|balance past due|amount due|monto atrasado|cantidad atrasada|saldo vencido|total vencido|monto adeudado)\s*[:\-]?\s*\$?\s*([\d,]+(?:\.\d{2})?)/i,
   date: new RegExp(
-    String.raw`(?:disconnection date|disconnect date|shut-?off date|disconnect after|service will be (?:disconnected|shut off) on)\s*[:\-]?\s*` +
+    String.raw`(?:disconnection date|disconnect date|shut-?off date|disconnect after|service will be (?:disconnected|shut off) on|fecha de corte|fecha de desconexión|fecha de suspensión|el servicio será (?:desconectado|suspendido) el)\s*[:\-]?\s*` +
       DATE_WORDS,
     'i',
   ),

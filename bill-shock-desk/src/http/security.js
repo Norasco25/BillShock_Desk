@@ -10,6 +10,11 @@ export function applySecurityHeaders(res) {
   res.setHeader('x-frame-options', 'DENY');
   res.setHeader('referrer-policy', 'no-referrer');
   res.setHeader('cache-control', 'no-store');
+  res.setHeader('cross-origin-opener-policy', 'same-origin');
+  res.setHeader('cross-origin-resource-policy', 'same-origin');
+  // The app never needs the camera, microphone, or location APIs
+  // (notice photos arrive through a plain file picker).
+  res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');
 }
 
 export function clientIp(req, trustProxy) {

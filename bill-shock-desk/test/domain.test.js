@@ -104,6 +104,26 @@ test('extract: a blurry notice asks for a retake instead of guessing', () => {
   assert.deepEqual(r.missing, ['account_holder', 'amount_past_due', 'shutoff_date']);
 });
 
+test('extract: reads a Spanish labeled notice', () => {
+  const r = extractFromText(
+    'Example Power & Light\nTitular de la cuenta: María López\nMonto atrasado: $412.18\nFecha de corte: 5 de noviembre de 2026',
+    UTILITIES,
+  );
+  assert.ok(r.ok);
+  assert.equal(r.fields.holder, 'María López');
+  assert.equal(r.fields.amountCents, 41_218);
+  assert.equal(r.fields.shutoffDate, '2026-11-05');
+  assert.equal(parseNoticeDate('5 de noviembre de 2026'), '2026-11-05');
+  assert.equal(parseNoticeDate('31 de febrero de 2026'), null);
+});
+
+test('urgency: Spanish keywords raise the same flags', () => {
+  assert.ok(scanText('Se usa equipo médico en esta dirección.').includes('medical_equipment'));
+  assert.ok(scanText('Alerta de calor extremo').includes('extreme_weather'));
+  assert.ok(scanText('Viven dos niños aquí').includes('minor_in_home'));
+  assert.ok(scanText('una adulta mayor vive aquí').includes('elderly_resident'));
+});
+
 test('urgency: keyword scan', () => {
   assert.deepEqual(scanText(notice({ extra: 'An oxygen concentrator is used at this address.' })), ['medical_equipment']);
   assert.ok(scanText('Heat advisory in effect').includes('extreme_weather'));

@@ -2,3 +2,7 @@ node_modules/
 data/*.sqlite*
 data/*.key
 .env
+.env.*
+!.env.example
+*.log
+.DS_Store

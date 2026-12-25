@@ -15,7 +15,7 @@ h1 { margin: 0; font-size: 1.6rem; } h2 { font-size: 1.25rem; margin: 1.25rem 0 
 .tagline, .hint, .privacy { color: var(--muted); margin: .25rem 0; } .hint { font-size: .9rem; } .privacy { font-size: .85rem; margin-top: 1rem; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
 .field { display: grid; gap: .25rem; margin: .9rem 0; } .label { font-weight: 600; }
-input[type=text], input[type=number], input[type=tel], select, textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; }
+input[type=text], input[type=number], input[type=tel], input[type=date], select, textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; }
 textarea { resize: vertical; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .check { display: flex; gap: .6rem; align-items: flex-start; margin: .7rem 0; } .check input { margin-top: .35rem; width: 1.1rem; height: 1.1rem; flex: none; }
@@ -32,3 +32,16 @@ textarea { resize: vertical; }
 .badge { display: inline-block; font-weight: 700; margin: 0 0 .25rem; }
 a { color: var(--brand); }
 @media (max-width: 480px) { .top { flex-direction: column; } .btn { flex: 1 1 100%; } }
+
+/* Long links and words (private case link, utility names) must not overflow small screens. */
+p, li, .hint { overflow-wrap: break-word; }
+input[type=file] { min-height: 44px; padding: .5rem 0; }
+
+/* Households may print their plan to take to the utility office. */
+@media print {
+  body { background: #fff; color: #000; font-size: 12pt; }
+  main { max-width: none; padding: 0; }
+  .card, .step { border-color: #999; break-inside: avoid; }
+  .btn, .skip, input[type=file] { display: none !important; }
+  a { color: #000; text-decoration: none; }
+}

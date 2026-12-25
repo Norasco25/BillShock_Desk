@@ -24,11 +24,17 @@ export function mount(root, ...nodes) {
 }
 
 export async function request(method, url, body, headers = {}) {
-  const res = await fetch(url, {
-    method,
-    headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    // Offline or server unreachable: say so plainly instead of "Failed to fetch".
+    throw new Error('We could not reach the server. Check your connection and try again. / No pudimos conectarnos con el servidor. Revise su conexión e inténtelo de nuevo.');
+  }
   const text = await res.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = { error: text }; }
