@@ -9,7 +9,7 @@ const PATTERNS = {
   medical_equipment: /medical equipment|oxygen|life[- ]support|ventilator|dialysis|\bcpap\b|\bbipap\b|equipo m[eé]dico|ox[ií]geno|soporte vital|ventilador|di[aá]lisis/i,
   extreme_weather: /extreme (heat|cold)|heat advisory|heat wave|freez(e|ing)|cold snap|winter storm|severe weather|calor extremo|fr[ií]o extremo|ola de calor|alerta de calor|tormenta invernal|clima severo|congelaci[oó]n/i,
   minor_in_home: /\b(child|children|infant|baby|newborn|minor)\b|\b(ni[ñn]os?|ni[ñn]as?|beb[eé]s?|menores?|reci[eé]n nacidos?)\b/i,
-  elderly_resident: /\b(elderly|senior citizen|seniors?|age 6[5-9]|age [7-9]\d|over 65)\b|adultos? mayores?|personas? mayores?|ancianos?|mayores de 65/i,
+  elderly_resident: /\b(elderly|senior citizen|seniors?|age 6[5-9]|age [7-9]\d|over 65)\b|adult[oa]s? mayor(?:es)?|personas? mayor(?:es)?|ancian[oa]s?|mayores de 65/i,
 };
 
 export const URGENCY_LABELS = {
