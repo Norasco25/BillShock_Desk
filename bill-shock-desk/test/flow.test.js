@@ -312,6 +312,15 @@ test('the server: static files, path traversal, rate limits, bad input', async (
   const big = await fetch(`${s.base}/api/cases`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'x'.repeat(9 * 1024 * 1024) }) });
   assert.equal(big.status, 413);
 
+  // The pages link a favicon, and the static server serves it as SVG.
+  const home = await fetch(`${s.base}/`);
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /rel="icon" href="\/favicon\.svg"/);
+  const favicon = await fetch(`${s.base}/favicon.svg`);
+  assert.equal(favicon.status, 200);
+  assert.match(favicon.headers.get('content-type'), /image\/svg\+xml/);
+  await favicon.text();
+
   const health = await fetch(`${s.base}/api/health`);
   assert.match(health.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(health.headers.get('x-content-type-options'), 'nosniff');

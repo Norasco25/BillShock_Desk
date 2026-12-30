@@ -1,0 +1,14 @@
+# IDE and OS files
+.idea/
+.DS_Store
+
+# Local environment and logs (never commit secrets)
+.env
+.env.*
+!bill-shock-desk/.env.example
+*.log
+
+# Runtime data: the SQLite database and notice-encryption key
+node_modules/
+bill-shock-desk/data/*.sqlite*
+bill-shock-desk/data/*.key
